@@ -7,12 +7,36 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentSession } from "@/lib/server/auth";
 import { getDashboard } from "@/lib/server/dashboard";
+import { getEntitlements } from "@/lib/server/billing";
 
 export const dynamic = "force-dynamic";
 
 function percent(part, whole) {
   if (!whole) return "—";
   return `${Math.round((part / whole) * 100)}%`;
+}
+
+function PlanBanner({ plan }) {
+  if (!plan || plan.plan === "internal") return null;
+  const daysLeft = plan.trialDaysLeft;
+  let tone = "bg-[#f4f8ff] text-[#1d3a6b]";
+  let text = null;
+  if (!plan.active) {
+    tone = "bg-[#fdf3f2] text-[#7a271a]";
+    text = plan.reason === "trial_ended" ? "Your free trial has ended. Choose a plan to keep sending messages." : "Your plan isn't active, so sending is paused. Choose a plan to continue.";
+  } else if (plan.status === "past_due") {
+    tone = "bg-[#fffaf0] text-[#7a5200]";
+    text = "Your last payment failed. Razorpay will retry; sending pauses if it doesn't go through.";
+  } else if (plan.status === "trialing") {
+    text = `Free trial: ${daysLeft} day${daysLeft === 1 ? "" : "s"} left. Choose a plan to connect your own number and keep sending.`;
+  }
+  if (!text) return null;
+  return (
+    <div className={`flex flex-col gap-3 rounded-lg p-4 text-sm sm:flex-row sm:items-center sm:justify-between ${tone}`}>
+      <span>{text}</span>
+      <Button asChild size="sm" className="bg-[#1a1a1a] hover:bg-black"><Link href="/settings/billing">See plans</Link></Button>
+    </div>
+  );
 }
 
 function Stat({ label, value, hint }) {
@@ -32,8 +56,12 @@ export default async function DashboardPage() {
   if (!session) redirect("/login?next=/dashboard");
 
   let data;
+  let plan = null;
   try {
-    data = await getDashboard(session.organization_id);
+    [data, plan] = await Promise.all([
+      getDashboard(session.organization_id),
+      getEntitlements(session.organization_id).catch(() => null),
+    ]);
   } catch (error) {
     console.error(error);
     return (
@@ -64,6 +92,7 @@ export default async function DashboardPage() {
       action={<Button asChild className="bg-[#1a1a1a] hover:bg-black"><Link href="/send">New campaign</Link></Button>}
     >
       <div className="space-y-5">
+        <PlanBanner plan={plan} />
         {nextStep ? (
           <Card className="rounded-lg border-[#e6e6e6] shadow-none">
             <CardHeader><CardTitle>Get set up</CardTitle></CardHeader>

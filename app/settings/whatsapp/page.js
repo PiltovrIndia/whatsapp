@@ -55,6 +55,14 @@ function ConnectOptions({ status, canManage, onConnected }) {
   if (!canManage) {
     return <p className="text-sm text-[#666]">Ask a workspace owner or admin to connect your business&apos;s WhatsApp number.</p>;
   }
+  if (!status.signup?.planAllows) {
+    return (
+      <div className="flex flex-col gap-3 rounded-lg bg-[#fafafa] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-[#555]">Connecting your own number is included in the Starter and Growth plans{status.signup?.planName ? ` (you're on ${status.signup.planName})` : ""}.</p>
+        <Button asChild className="bg-[#1a1a1a] hover:bg-black"><a href="/settings/billing">See plans</a></Button>
+      </div>
+    );
+  }
   if (!status.signup?.configured) {
     return (
       <p className="rounded-lg bg-[#fffaf0] p-3 text-sm text-[#7a5200]">

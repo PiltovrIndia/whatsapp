@@ -9,6 +9,7 @@ import {
 import { handleApiError, httpError, jsonOk } from "@/lib/server/http";
 import { audit } from "@/lib/server/audit";
 import { refreshConnectionHealth } from "@/lib/server/embedded-signup";
+import { getEntitlements } from "@/lib/server/billing";
 import { healthProblems } from "@/lib/embedded-signup-utils";
 import { platformWhatsAppConfig } from "@/lib/server/whatsapp-config";
 
@@ -38,9 +39,12 @@ export async function GET() {
     if (!env.webhookVerifyToken) issues.push("META_WEBHOOK_VERIFY_TOKEN is not set, so Meta cannot verify the webhook URL.");
     if (!env.appId) issues.push("META_APP_ID is not set, so image, video and document template headers can't be uploaded.");
 
+    const entitlements = await getEntitlements(session.organization_id).catch(() => null);
     const signup = {
       configured: configured(process.env.NEXT_PUBLIC_META_APP_ID) && configured(process.env.NEXT_PUBLIC_META_CONFIG_ID),
       platformAvailable: platformAvailable(),
+      planAllows: Boolean(entitlements?.active && entitlements.limits.ownNumber),
+      planName: entitlements?.planName || null,
     };
 
     let connection;

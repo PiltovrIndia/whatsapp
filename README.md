@@ -98,6 +98,41 @@ another account fail with `template_wrong_account`.
 payment method in Meta. Settings shows Meta's `health_status` problems, such
 as a missing payment method.
 
+## Subscriptions (Razorpay)
+
+Plans and limits live in `lib/plans.js`:
+
+| Plan | Price | Contacts | Team | Own number | API | Shared-number messages |
+|---|---|---|---|---|---|---|
+| Trial (14 days) | Free | 500 | 1 | No | No | 100 |
+| Starter | ₹999 + GST / month | 5,000 | 3 | Yes | No | none |
+| Growth | ₹2,999 + GST / month | 50,000 | 10 | Yes | Yes | none |
+| Internal | complimentary | unlimited | unlimited | Yes | Yes | unlimited |
+
+- New workspaces start on the trial. When it ends, sending, the API and
+  campaigns stop (data stays) until they subscribe in **Settings → Billing**.
+- Checkout uses Razorpay Subscriptions (UPI Autopay, cards, e-mandate).
+  Razorpay plans are created automatically for each price (`razorpay_plans`).
+  `POST /api/billing/subscribe` creates a subscription; Checkout's handler calls
+  `POST /api/billing/verify`, which checks the signature and activates the plan.
+- `POST /api/billing/webhook` keeps plans in sync (renewals, failed payments,
+  cancellations). A failed renewal gives a 7-day grace period. Switching
+  plans creates a new subscription and cancels the old one once the new one is
+  paid (no proration). Cancelling stops renewal at the end of the paid period.
+- Limits are enforced on contact create/import, connecting a number
+  (Starter+), API keys and `/api/v1` (Growth), campaigns, and per message in
+  the send queue (plan active, shared-number allowance reserved atomically).
+- `/admin` (emails in `PLATFORM_ADMIN_EMAILS`) lists every workspace's plan
+  and can comp a workspace, extend a trial or reset it.
+- Team-member limits are shown but not enforced yet: the app has no invite
+  flow.
+
+Env: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,
+`PLATFORM_ADMIN_EMAILS`. In the Razorpay dashboard add a webhook to
+`https://your-domain/api/billing/webhook` with the `subscription.*` events and
+the same secret. Public pages Razorpay asks for: `/pricing`, `/terms`,
+`/privacy`, `/refunds`, `/contact`.
+
 ## How messaging works
 
 1. **Contacts**: import CSV/Excel (or add manually) under *Contacts*. Only

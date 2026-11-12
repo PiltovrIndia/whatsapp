@@ -22,6 +22,7 @@ export default function Home() {
               <a href="#product" className="hover:text-[#1a1a1a]">Product</a>
               <a href="#workflow" className="hover:text-[#1a1a1a]">Workflow</a>
               <a href="#security" className="hover:text-[#1a1a1a]">Security</a>
+              <Link href="/pricing" className="hover:text-[#1a1a1a]">Pricing</Link>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -120,7 +121,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-[#e6e6e6] bg-white">
-        <div className="mx-auto flex max-w-[1152px] flex-col gap-4 px-5 py-10 text-xs text-[#777] sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-3"><BrandLogo height={24} /><p>WhatsApp Cloud API operations for modern teams.</p></div><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><Link href="/terms" className="hover:text-[#1a1a1a]">Terms of Service</Link><Link href="/privacy" className="hover:text-[#1a1a1a]">Privacy Policy</Link><Link href="/developers" className="hover:text-[#1a1a1a]">API</Link><span>© 2026 Piltovr</span></div></div>
+        <div className="mx-auto flex max-w-[1152px] flex-col gap-4 px-5 py-10 text-xs text-[#777] sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-3"><BrandLogo height={24} /><p>WhatsApp Cloud API operations for modern teams.</p></div><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><Link href="/pricing" className="hover:text-[#1a1a1a]">Pricing</Link><Link href="/terms" className="hover:text-[#1a1a1a]">Terms of Service</Link><Link href="/privacy" className="hover:text-[#1a1a1a]">Privacy Policy</Link><Link href="/refunds" className="hover:text-[#1a1a1a]">Refunds</Link><Link href="/contact" className="hover:text-[#1a1a1a]">Contact</Link><Link href="/developers" className="hover:text-[#1a1a1a]">API</Link><span>© 2026 Piltovr</span></div></div>
       </footer>
     </main>
   );

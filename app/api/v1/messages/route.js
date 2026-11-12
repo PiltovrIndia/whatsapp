@@ -5,6 +5,7 @@ import { enqueueApiMessages, findApiTemplate, listApiMessages } from "@/lib/serv
 import { resolveWhatsAppConnection } from "@/lib/server/whatsapp";
 import { drainSendQueue } from "@/lib/server/queue-trigger";
 import { httpError } from "@/lib/server/http";
+import { assertSharedMessageCapacity } from "@/lib/server/billing";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -21,13 +22,15 @@ export const POST = withApiKey(async (request, context, apiSession) => {
   }
 
   const template = await findApiTemplate(apiSession.organization_id, payload.template, payload.language);
+  let connection;
   try {
-    await resolveWhatsAppConnection(apiSession.organization_id);
+    connection = await resolveWhatsAppConnection(apiSession.organization_id);
   } catch (error) {
     throw httpError(503, "WhatsApp isn't connected for this workspace yet.", { code: "not_connected", cause: error.message });
   }
 
   const items = payload.messages || [{ to: payload.to, variables: payload.variables, reference: payload.reference }];
+  await assertSharedMessageCapacity(apiSession.organization_id, items.length, connection.source);
   const result = await enqueueApiMessages({
     apiSession,
     template,

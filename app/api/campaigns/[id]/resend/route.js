@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/server/auth";
 import { parseJson, query } from "@/lib/server/db";
 import { ACTIVE_JOB_STATUSES, createCampaign } from "@/lib/server/send-queue";
 import { drainSendQueue } from "@/lib/server/queue-trigger";
+import { assertActivePlan, assertSharedMessageCapacity } from "@/lib/server/billing";
 import { getTemplate, TEMPLATE_WRONG_ACCOUNT } from "@/lib/server/templates";
 import { activeWabaId, resolveWhatsAppConnection } from "@/lib/server/whatsapp";
 import { handleApiError, httpError, jsonOk } from "@/lib/server/http";
@@ -47,8 +48,10 @@ export async function POST(request, { params }) {
       throw httpError(409, `${TEMPLATE_WRONG_ACCOUNT} Start a new campaign with one of the current number's templates.`);
     }
 
-    // Fail fast if messaging is not configured, before queueing anything.
-    await resolveWhatsAppConnection(session.organization_id);
+    // Fail fast if messaging is not configured or the plan doesn't allow sending.
+    const connection = await resolveWhatsAppConnection(session.organization_id);
+    await assertActivePlan(session.organization_id);
+    await assertSharedMessageCapacity(session.organization_id, 1, connection.source);
 
     const baseName = String(job.name || "Campaign").replace(/ \(resend\)$/, "");
     const result = await createCampaign({

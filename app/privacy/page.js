@@ -49,6 +49,7 @@ export default function PrivacyPage() {
         <p><strong>Contact data</strong> that customers import or that arrives through WhatsApp: names, phone numbers, any custom fields the customer adds, list membership, opt-in and opt-out status, and the WhatsApp profile name a contact shares with the business.</p>
         <p><strong>Messages and templates.</strong> Message templates, the content and variables of messages sent, media links, replies and other inbound messages, and delivery statuses (sent, delivered, read, failed) with any error details from Meta.</p>
         <p><strong>API and webhook data.</strong> API key fingerprints (we never store full keys), webhook URLs, and logs of API requests and webhook deliveries.</p>
+        <p><strong>Billing data.</strong> Your plan, billing status, and the payment and invoice IDs, amounts and dates that Razorpay sends us. Card, UPI and bank details are collected and stored by Razorpay, never by us.</p>
         <p><strong>Technical data.</strong> IP address, browser and device information, and timestamps, recorded in security and server logs, plus the session cookie described below.</p>
         <p><strong>Communications.</strong> What you send us when you contact support.</p>
       </LegalSection>
@@ -79,6 +80,7 @@ export default function PrivacyPage() {
       <LegalSection id="share" title="5. Who we share it with">
         <ul>
           <li><strong>Meta (WhatsApp).</strong> Messages, templates and recipient numbers are sent to Meta so WhatsApp can deliver them. Meta handles that data under its own terms and privacy policy.</li>
+          <li><strong>Razorpay</strong> processes subscription payments. When you pay, you give your payment details to Razorpay under its own privacy policy, and we share your name, email and plan with it.</li>
           <li><strong>Service providers</strong> that host and run the Service for us, such as cloud hosting and database providers. They may process data only on our instructions.</li>
           <li><strong>Endpoints you choose.</strong> If a customer sets up a webhook, we send message events to the URL the customer provides.</li>
           <li><strong>Within your workspace.</strong> Team members of a workspace can see that workspace&apos;s data according to their role.</li>

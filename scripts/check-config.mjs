@@ -121,6 +121,28 @@ if (!isSet("NEXT_PUBLIC_META_APP_ID") || !isSet("NEXT_PUBLIC_META_CONFIG_ID")) {
   else ok("NEXT_PUBLIC_META_CONFIG_ID is set (Facebook Login for Business configuration)");
 }
 
+section("Payments (Razorpay)");
+if (!isSet("RAZORPAY_KEY_ID") || !isSet("RAZORPAY_KEY_SECRET")) {
+  warn("RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are not set, so customers can't subscribe to paid plans.");
+} else {
+  const mode = env.RAZORPAY_KEY_ID.startsWith("rzp_live_") ? "live" : env.RAZORPAY_KEY_ID.startsWith("rzp_test_") ? "test" : "unknown";
+  if (mode === "unknown") warn("RAZORPAY_KEY_ID should start with rzp_test_ or rzp_live_.");
+  try {
+    const response = await fetch("https://api.razorpay.com/v1/plans?count=1", {
+      headers: { Authorization: `Basic ${Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString("base64")}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (response.ok) ok(`Razorpay keys work (${mode} mode)`);
+    else fail(`Razorpay rejected the keys (HTTP ${response.status}).`);
+  } catch (error) {
+    fail(`Could not reach Razorpay: ${error.message}`);
+  }
+  if (!isSet("RAZORPAY_WEBHOOK_SECRET")) fail("RAZORPAY_WEBHOOK_SECRET is missing, so renewals, failed payments and cancellations won't sync.");
+  else ok("RAZORPAY_WEBHOOK_SECRET is set");
+}
+if (!isSet("PLATFORM_ADMIN_EMAILS")) warn("PLATFORM_ADMIN_EMAILS is not set, so nobody can open /admin.");
+else ok("PLATFORM_ADMIN_EMAILS is set");
+
 section("WhatsApp connection");
 const platformKeys = ["PLATFORM_WHATSAPP_ACCESS_TOKEN", "PLATFORM_WHATSAPP_WABA_ID", "PLATFORM_WHATSAPP_PHONE_NUMBER_ID"];
 const platformSet = platformKeys.filter(isSet);

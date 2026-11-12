@@ -4,6 +4,7 @@ import { parseJson, query, safeInt, withTransaction } from "@/lib/server/db";
 import { normalizeEmail, normalizePhone } from "@/lib/server/contacts";
 import { contactSchema } from "@/lib/server/validators";
 import { handleApiError, httpError, jsonOk } from "@/lib/server/http";
+import { assertContactCapacity } from "@/lib/server/billing";
 
 export async function GET(request) {
   try {
@@ -69,6 +70,7 @@ export async function POST(request) {
       { organizationId: session.organization_id, phone }
     );
     if (existing) throw httpError(409, "A contact with this phone number already exists.");
+    await assertContactCapacity(session.organization_id, 1);
 
     const id = crypto.randomUUID();
     await withTransaction(async (db) => {

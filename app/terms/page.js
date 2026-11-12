@@ -132,7 +132,8 @@ export default function TermsPage() {
 
       <LegalSection id="fees" title="9. Fees and Meta charges">
         <ul>
-          <li><strong>Our fees.</strong> If you use a paid plan, you agree to pay the fees shown when you subscribe or agreed with us in writing. Fees are in Indian rupees unless stated otherwise, exclude taxes such as GST, and are non-refundable except where the law requires otherwise.</li>
+          <li><strong>Our fees.</strong> Paid plans are listed on our <Link href="/pricing" className="underline underline-offset-2">pricing page</Link>. They are billed monthly in advance through Razorpay, in Indian rupees plus GST, and renew automatically until cancelled. Cancellations and refunds follow our <Link href="/refunds" className="underline underline-offset-2">Cancellation &amp; Refund Policy</Link>.</li>
+          <li><strong>Plan limits.</strong> Each plan has limits, such as the number of contacts or messages on the shared number. If a workspace&apos;s plan ends or a renewal payment fails and isn&apos;t fixed within the grace period, sending pauses until a plan is active again.</li>
           <li><strong>Meta&apos;s charges.</strong> Meta charges for WhatsApp messages according to its own pricing. For a number you connect yourself, Meta bills you directly through the payment method on your WhatsApp Business Account. If none is set up, Meta may block your messages.</li>
           <li>We may change our fees with at least 30 days&apos; notice. The change applies from your next billing period.</li>
         </ul>

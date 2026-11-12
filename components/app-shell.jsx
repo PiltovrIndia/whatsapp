@@ -9,11 +9,13 @@ import {
   Check,
   ChevronsUpDown,
   ContactRound,
+  CreditCard,
   LogOut,
   Menu,
   MessageSquareText,
   Send,
   Settings,
+  Shield,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -33,13 +35,26 @@ const navItems = [
   { href: "/templates", label: "Templates", icon: MessageSquareText },
   { href: "/campaigns", label: "Campaigns", icon: Send },
   { href: "/settings/api", label: "API", icon: Code2 },
+  { href: "/settings/billing", label: "Billing", icon: CreditCard },
   { href: "/settings/whatsapp", label: "Settings", icon: Settings },
 ];
 
+let mePromise = null;
+function useIsPlatformAdmin() {
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    mePromise ||= api("/api/auth/me").catch(() => ({}));
+    mePromise.then((data) => setAdmin(Boolean(data?.user?.isPlatformAdmin)));
+  }, []);
+  return admin;
+}
+
 function NavLinks({ pathname, onNavigate }) {
+  const admin = useIsPlatformAdmin();
+  const items = admin ? [...navItems, { href: "/admin", label: "Admin", icon: Shield }] : navItems;
   return (
     <nav className="space-y-1">
-      {navItems.map((item) => {
+      {items.map((item) => {
         const Icon = item.icon;
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
           || (item.href === "/campaigns" && pathname.startsWith("/send"));

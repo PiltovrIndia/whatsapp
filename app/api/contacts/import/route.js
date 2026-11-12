@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { requireSession } from "@/lib/server/auth";
-import { withTransaction } from "@/lib/server/db";
+import { query, withTransaction } from "@/lib/server/db";
+import { assertContactCapacity } from "@/lib/server/billing";
 import { contactFromMappedRow } from "@/lib/server/contacts";
 import { contactImportSchema } from "@/lib/server/validators";
 import { handleApiError, httpError, jsonOk } from "@/lib/server/http";
@@ -36,6 +37,18 @@ export async function POST(request) {
     const invalid = payload.rows.length - payload.rows.filter((row) =>
       contactFromMappedRow(row, payload.mapping, { defaultCountryCode: payload.defaultCountryCode })
     ).length;
+
+    // Only contacts that don't exist yet count against the plan.
+    let known = 0;
+    for (let offset = 0; offset < contacts.length; offset += 1000) {
+      const phones = contacts.slice(offset, offset + 1000).map((contact) => contact.phone);
+      const [row] = await query(
+        "SELECT COUNT(*) AS n FROM contacts WHERE organization_id = :organizationId AND phone IN (:phones)",
+        { organizationId: session.organization_id, phones }
+      );
+      known += Number(row.n);
+    }
+    await assertContactCapacity(session.organization_id, contacts.length - known);
 
     const result = await withTransaction(async (db) => {
       await db.query(

@@ -10,6 +10,7 @@ const protectedPrefixes = [
   "/send",
   "/campaigns",
   "/settings",
+  "/admin",
 ];
 
 export function proxy(request) {
@@ -38,5 +39,6 @@ export const config = {
     "/send/:path*",
     "/campaigns/:path*",
     "/settings/:path*",
+    "/admin/:path*",
   ],
 };
