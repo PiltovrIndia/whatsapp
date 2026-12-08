@@ -37,7 +37,7 @@ const schema = z.object({
   action: z.enum(["comp", "extend_trial", "reset_trial"]),
 });
 
-/** comp: complimentary plan with no limits. extend_trial: +14 days. reset_trial: back to a fresh trial. */
+/** comp: complimentary plan with no limits. extend_trial: +TRIAL_DAYS days. reset_trial: back to a fresh trial. */
 export async function POST(request) {
   try {
     const session = await requireSession();

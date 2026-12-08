@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chargePaise, evaluateSubscription, inactiveMessage, mapRazorpayStatus, planFor } from "../lib/plans.js";
+import { TRIAL_DAYS, chargePaise, estimateMonthly, evaluateSubscription, inactiveMessage, mapRazorpayStatus, planFor } from "../lib/plans.js";
 
 const now = new Date("2026-11-12T10:00:00Z");
 const future = "2026-11-20T00:00:00Z";
@@ -8,7 +8,8 @@ const past = "2026-11-01T00:00:00Z";
 
 test("charges include 18% GST in paise", () => {
   assert.equal(chargePaise("starter"), 117882);
-  assert.equal(chargePaise("growth"), 353882);
+  assert.equal(chargePaise("growth"), 235882);
+  assert.equal(chargePaise("scale"), 471882);
   assert.equal(chargePaise("trial"), 0);
 });
 
@@ -55,4 +56,24 @@ test("maps Razorpay statuses", () => {
 test("inactive messages point to billing", () => {
   assert.match(inactiveMessage("trial_ended"), /trial has ended/);
   assert.match(inactiveMessage("payment_failed"), /payment failed/);
+});
+
+test("trial is 7 days and every plan has unlimited team members", () => {
+  assert.equal(TRIAL_DAYS, 7);
+  for (const code of ["trial", "starter", "growth", "scale"]) assert.equal(planFor(code).limits.members, Infinity);
+});
+
+test("estimate: 10,000 utility + 3,000 marketing on Growth", () => {
+  const e = estimateMonthly({ plan: "growth", utility: 10000, marketing: 3000 });
+  assert.equal(e.planFee, 1999);
+  assert.equal(e.messages, 4290);
+  assert.equal(e.gst, 1132.02);
+  assert.equal(e.total, 7421.02);
+});
+
+test("estimate: 1,000 free service messages per business number", () => {
+  assert.equal(estimateMonthly({ service: 1200, numbers: 1 }).messages, 26.4);
+  assert.equal(estimateMonthly({ service: 1200, numbers: 2 }).messages, 0);
+  assert.equal(estimateMonthly({ service: 1000 }).messages, 0);
+  assert.equal(estimateMonthly({ authentication: 1 }).messages, 0.132);
 });

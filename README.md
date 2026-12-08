@@ -104,9 +104,10 @@ Plans and limits live in `lib/plans.js`:
 
 | Plan | Price | Contacts | Team | Own number | API | Shared-number messages |
 |---|---|---|---|---|---|---|
-| Trial (14 days) | Free | 500 | 1 | No | No | 100 |
-| Starter | ₹999 + GST / month | 5,000 | 3 | Yes | No | none |
-| Growth | ₹2,999 + GST / month | 50,000 | 10 | Yes | Yes | none |
+| Trial (7 days) | Free | 500 | unlimited | No | No | 100 |
+| Starter | ₹999 + GST / month | 5,000 | unlimited | Yes | No | none |
+| Growth | ₹1,999 + GST / month | 50,000 | unlimited | Yes | Yes | none |
+| Scale | ₹3,999 + GST / month | unlimited | unlimited | Yes | Yes | none |
 | Internal | complimentary | unlimited | unlimited | Yes | Yes | unlimited |
 
 - New workspaces start on the trial. When it ends, sending, the API and

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LEGAL, LegalPage, LegalSection, Mail } from "@/components/legal-page";
+import { TRIAL_DAYS } from "@/lib/plans";
 
 export const metadata = {
   title: "Cancellation & Refunds · TxtIt",
@@ -27,7 +28,7 @@ export default function RefundsPage() {
     >
       <LegalSection id="subscriptions" title="1. Subscriptions and renewal">
         <ul>
-          <li>New workspaces get a free 14-day trial. No payment details are needed for the trial.</li>
+          <li>New workspaces get a free {TRIAL_DAYS}-day trial. No payment details are needed for the trial.</li>
           <li>Paid plans (see <Link href="/pricing" className="underline underline-offset-2">pricing</Link>) are billed monthly in advance, in Indian rupees, including 18% GST, through our payment partner Razorpay.</li>
           <li>Your plan renews automatically every month on the same date until you cancel, using the payment method you authorised (UPI Autopay, card or bank mandate).</li>
         </ul>

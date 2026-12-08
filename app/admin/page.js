@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api, formatDate } from "@/lib/api-client";
+import { TRIAL_DAYS } from "@/lib/plans";
 
 function describe(row) {
   if (!row.plan) return "No subscription yet";
@@ -70,7 +71,7 @@ export default function AdminPage() {
                       <td className="pr-4">{Number(row.shared_messages || 0).toLocaleString("en-IN")}</td>
                       <td className="pr-4">{Number(row.own_number) ? "Yes" : "No"}</td>
                       <td className="whitespace-nowrap py-2 text-right">
-                        <Button size="sm" variant="outline" className="mr-1" onClick={() => act(row, "extend_trial", "Extend trial by 14 days")}>+14 days</Button>
+                        <Button size="sm" variant="outline" className="mr-1" onClick={() => act(row, "extend_trial", `Extend trial by ${TRIAL_DAYS} days`)}>+{TRIAL_DAYS} days</Button>
                         <Button size="sm" variant="outline" className="mr-1" onClick={() => act(row, "reset_trial", "Reset to a fresh trial")}>Reset trial</Button>
                         <Button size="sm" variant="outline" onClick={() => act(row, "comp", "Give a complimentary plan")}>Comp</Button>
                       </td>

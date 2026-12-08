@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, formatDate } from "@/lib/api-client";
-import { formatInr, formatLimit } from "@/lib/plans";
+import { PAID_PLANS, TRIAL_DAYS, formatInr, formatLimit } from "@/lib/plans";
 
 let checkoutPromise = null;
 function loadCheckout() {
@@ -34,7 +34,7 @@ function features(plan) {
   const l = plan.limits;
   return [
     `${limitValue(l.contacts)} contacts`,
-    `${limitValue(l.members)} team member${l.members === 1 ? "" : "s"}`,
+    "Unlimited team members",
     l.ownNumber ? "Your own WhatsApp number" : "Shared TxtIt number only",
     l.api ? "Developer API and webhooks" : null,
     l.sharedMessages ? `${limitValue(l.sharedMessages)} messages on the shared number` : null,
@@ -159,7 +159,7 @@ export default function BillingPage() {
   const canManage = ["owner", "admin"].includes(user?.role);
   const line = e ? statusLine(e) : null;
   const toneClass = { ok: "bg-[#edf6ef] text-[#1f4d2c]", warn: "bg-[#fffaf0] text-[#7a5200]", bad: "bg-[#fdf3f2] text-[#7a271a]" };
-  const onPaidPlan = e && ["starter", "growth"].includes(e.plan) && e.active;
+  const onPaidPlan = e && PAID_PLANS.includes(e.plan) && e.active;
 
   return (
     <AppShell title="Billing" eyebrow="Settings">
@@ -191,7 +191,7 @@ export default function BillingPage() {
             <p className="rounded-lg bg-[#fffaf0] p-3 text-sm text-[#7a5200]">Online payments aren&apos;t set up on this server yet (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET).</p>
           ) : null}
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {data.plans.map((plan) => {
               const current = e.plan === plan.code && (e.active || plan.code === "trial");
               const paid = plan.code !== "trial";
@@ -204,7 +204,7 @@ export default function BillingPage() {
                     </CardTitle>
                     <p className="text-2xl font-semibold tracking-[-.02em]">
                       {paid ? formatInr(plan.priceInr) : "Free"}
-                      {paid ? <span className="text-sm font-normal text-[#777]"> / month + GST</span> : <span className="text-sm font-normal text-[#777]"> for 14 days</span>}
+                      {paid ? <span className="text-sm font-normal text-[#777]"> / month + GST</span> : <span className="text-sm font-normal text-[#777]"> for {TRIAL_DAYS} days</span>}
                     </p>
                     {paid ? <p className="text-xs text-[#888]">{formatInr(plan.chargePaise / 100)} charged monthly including 18% GST</p> : null}
                     <p className="text-sm text-[#666]">{plan.tagline}</p>
