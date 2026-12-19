@@ -104,7 +104,7 @@ Plans and limits live in `lib/plans.js`:
 
 | Plan | Price | Contacts | Team | Own number | API | Shared-number messages |
 |---|---|---|---|---|---|---|
-| Trial (7 days) | Free | 500 | unlimited | No | No | 100 |
+| Trial (7 days) | Free | 500 | unlimited | No | Yes | 100 |
 | Starter | ₹999 + GST / month | 5,000 | unlimited | Yes | No | none |
 | Growth | ₹1,999 + GST / month | 50,000 | unlimited | Yes | Yes | none |
 | Scale | ₹3,999 + GST / month | unlimited | unlimited | Yes | Yes | none |
@@ -121,7 +121,7 @@ Plans and limits live in `lib/plans.js`:
   plans creates a new subscription and cancels the old one once the new one is
   paid (no proration). Cancelling stops renewal at the end of the paid period.
 - Limits are enforced on contact create/import, connecting a number
-  (Starter+), API keys and `/api/v1` (Growth), campaigns, and per message in
+  (Starter+), API keys and `/api/v1` (Trial, Growth+), campaigns, and per message in
   the send queue (plan active, shared-number allowance reserved atomically).
 - `/admin` (emails in `PLATFORM_ADMIN_EMAILS`) lists every workspace's plan
   and can comp a workspace, extend a trial or reset it.
