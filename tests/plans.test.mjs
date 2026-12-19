@@ -17,6 +17,7 @@ test("unknown plan codes fall back to the trial", () => {
   assert.equal(planFor("nope").code, "trial");
   assert.equal(planFor("growth").limits.api, true);
   assert.equal(planFor("starter").limits.api, false);
+  assert.equal(planFor("trial").limits.api, true);
   assert.equal(planFor("trial").limits.ownNumber, false);
 });
 
